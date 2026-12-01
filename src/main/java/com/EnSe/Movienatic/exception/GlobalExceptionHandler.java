@@ -7,6 +7,7 @@ import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -34,6 +35,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(AuthenticationException.class)
     public ResponseEntity<Map<String, Object>> credencialesIncorrectas(AuthenticationException e) {
         return error(HttpStatus.UNAUTHORIZED, e.getMessage());
+    }
+
+    // 403: el usuario autenticado intenta modificar recursos de otro usuario
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<Map<String, Object>> accesoDenegado(AccessDeniedException e) {
+        return error(HttpStatus.FORBIDDEN, e.getMessage());
     }
 
     // 404: usuario que se intenta dejar de seguir no está en la lista de seguidos

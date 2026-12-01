@@ -9,6 +9,7 @@ import com.EnSe.Movienatic.security.RefreshRequest;
 import com.EnSe.Movienatic.security.RefreshTokenRepository;
 import com.EnSe.Movienatic.dto.LoginDto;
 import com.EnSe.Movienatic.dto.RegisterDto;
+import com.EnSe.Movienatic.dto.UserDto;
 import com.EnSe.Movienatic.exception.DuplicatedUserException;
 
 import java.sql.Date;
@@ -42,7 +43,7 @@ public class AuthService {
     // Registra un nuevo usuario en la base de datos. Antes de guardar, comprueba si
     // ya existe un usuario con el mismo nombre de usuario o correo electrónico. Si
     // existe, lanza una excepción DuplicatedUserException.
-    public void registrarUsuario(RegisterDto registerDto) {
+    public UserDto registrarUsuario(RegisterDto registerDto) {
         List<User> usuariosExistentes = userRepository.findByUsernameOrEmail(registerDto.username(),
                 registerDto.email());
         if (!usuariosExistentes.isEmpty())
@@ -53,7 +54,19 @@ public class AuthService {
         // Encriptamos la contraseña antes de guardarla en la base de datos
         nuevoUsuario.setPassword(passwordEncoder.encode(registerDto.password()));
         nuevoUsuario.setEmail(registerDto.email());
-        userRepository.save(nuevoUsuario);
+        User guardado = userRepository.save(nuevoUsuario);
+
+        // Al ser una cuenta recién creada, todos sus contadores empiezan en 0.
+        return new UserDto(
+                guardado.getId(),
+                guardado.getUsername(),
+                guardado.getPhotoURL(),
+                0,
+                0,
+                0,
+                0,
+                0,
+                0);
     }
 
     // Busca por email y compara la contraseña. Cualquier fallo (no existe o

@@ -356,7 +356,7 @@ public class UserService {
     }
 
     @Transactional
-    public void addReview(Long userId, Long movieId, String content, Double rating) {
+    public ReviewDto addReview(Long userId, Long movieId, String content, Double rating) {
         User user = userRepository.findById(userId).orElseThrow(() -> new UserNotFoundException(userId));
         Movie movie = movieRepository.findById(movieId).orElseThrow(() -> new MovieNotFoundException(movieId));
 
@@ -384,6 +384,8 @@ public class UserService {
         reviewRepository.save(review);
         userRepository.save(user);
         movieRepository.save(movie);
+
+        return toReviewDto(review);
     }
 
     @Transactional
@@ -423,7 +425,12 @@ public class UserService {
         }
 
         movie.getReviews().remove(review);
+        review.getUser().getReviews().remove(review);
         recalculateMovieRating(movie);
+
+        // Las votaciones de la reseña apuntan a ella con una FK: hay que
+        // borrarlas antes o PostgreSQL rechaza el DELETE de la reseña.
+        reviewLikeRepository.deleteByReviewId(reviewId);
 
         reviewRepository.delete(review);
         movieRepository.save(movie);

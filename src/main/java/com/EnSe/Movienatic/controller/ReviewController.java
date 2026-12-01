@@ -1,9 +1,11 @@
 package com.EnSe.Movienatic.controller;
 
+import com.EnSe.Movienatic.dto.ReviewDto;
 import com.EnSe.Movienatic.dto.ReviewRequest;
 import com.EnSe.Movienatic.dto.UpdateReviewRequest;
 import com.EnSe.Movienatic.service.UserService;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -26,10 +28,13 @@ public class ReviewController {
     }
 
     @PostMapping("")
-    public ResponseEntity<?> addReview(@PathVariable("userId") Long userId,
+    public ResponseEntity<ReviewDto> addReview(@PathVariable("userId") Long userId,
             @RequestBody ReviewRequest request) {
-        userService.addReview(userId, request.getMovieId(), request.getContent(), request.getRating());
-        return ResponseEntity.ok().body("Reseña añadida correctamente");
+        ReviewDto created = userService.addReview(userId, request.getMovieId(), request.getContent(),
+                request.getRating());
+        // Se devuelve en el body la reseña creada para que el frontend lo muestre
+        // inmediatamente sin tener que hacer otra petición GET
+        return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
     @PatchMapping("/{reviewId}")

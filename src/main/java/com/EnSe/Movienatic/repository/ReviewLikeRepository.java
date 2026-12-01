@@ -26,6 +26,10 @@ public interface ReviewLikeRepository extends JpaRepository<ReviewLike, Long> {
     @Query("delete from ReviewLike r where r.user.id = :userId and r.review.id = :reviewId")
     void deleteByUserIdAndReviewId(Long userId, Long reviewId);
 
+    @Modifying
+    @Query("delete from ReviewLike r where r.review.id = :reviewId")
+    void deleteByReviewId(@Param("reviewId") Long reviewId);
+
     @Query("select count(r) from ReviewLike r where r.review = :review and r.isLike = :b")
     Integer countByReviewAndIsLike(Review review, boolean b);
 }

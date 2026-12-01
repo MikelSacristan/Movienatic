@@ -121,6 +121,8 @@ public class MovieListController {
             @RequestBody MovieListRequest request) {
         MovieListDto created = userService.addList(
                 userId, request.getName(), request.getDescription(), request.getMovieIds());
+        // Se devuelve en el body la lista creada para que el frontend lo muestre
+        // inmediatamente sin tener que hacer otra petición GET
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 

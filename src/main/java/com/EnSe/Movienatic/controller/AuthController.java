@@ -2,6 +2,7 @@ package com.EnSe.Movienatic.controller;
 
 import com.EnSe.Movienatic.dto.LoginDto;
 import com.EnSe.Movienatic.dto.RegisterDto;
+import com.EnSe.Movienatic.dto.UserDto;
 import com.EnSe.Movienatic.security.AuthResponse;
 import com.EnSe.Movienatic.security.RefreshRequest;
 import com.EnSe.Movienatic.service.AuthService;
@@ -30,9 +31,11 @@ public class AuthController {
     // Los errores de negocio (duplicado, credenciales mal) también los resuelve
     // el handler, así que aquí no hay try/catch
     @PostMapping("/register")
-    public ResponseEntity<?> register(@Valid @RequestBody RegisterDto registerDto) {
-        authService.registrarUsuario(registerDto);
-        return ResponseEntity.status(HttpStatus.CREATED).body("Usuario registrado correctamente");
+    public ResponseEntity<UserDto> register(@Valid @RequestBody RegisterDto registerDto) {
+        UserDto created = authService.registrarUsuario(registerDto);
+        // Devolvemos el usuario creado (sin contraseña) como JSON para que el
+        // frontend pueda leer la respuesta sin errores de parseo.
+        return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
     @PostMapping("/login")
@@ -40,18 +43,6 @@ public class AuthController {
         AuthResponse authResponse = authService.login(loginDto);
         return ResponseEntity.ok(authResponse);
     }
-
-    // @PostMapping("/login")
-    // public ResponseEntity<?> login(@Valid @RequestBody LoginDto loginDto) {
-    // AuthResponse authResponse = authService.login(loginDto);
-    // return ResponseEntity.ok(Map.of("message",
-    // "Login del usuario " + authResponse.username() + " correcto" + " y token JWT
-    // generado", "token",
-    // authResponse.accessToken(), "refreshToken", authResponse.refreshToken(),
-    // "email", authResponse.email(),
-    // "username",
-    // authResponse.username()));
-    // }
 
     @PostMapping("/refresh")
     public ResponseEntity<AuthResponse> refresh(@RequestBody RefreshRequest request) {
