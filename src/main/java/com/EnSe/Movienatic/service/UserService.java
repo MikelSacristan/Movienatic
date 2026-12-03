@@ -318,21 +318,23 @@ public class UserService {
     }
 
     @Transactional
-    public void followUser(Long userId, Long followUserId) {
+    public UserDto followUser(Long userId, Long targetUserId) {
         User user = userRepository.findById(userId).orElseThrow(() -> new UserNotFoundException(userId));
-        User userToFollow = userRepository.findById(followUserId)
-                .orElseThrow(() -> new UserNotFoundException(followUserId));
+        User userToFollow = userRepository.findById(targetUserId)
+                .orElseThrow(() -> new UserNotFoundException(targetUserId));
         user.getFollowing().add(userToFollow);
         userRepository.save(user);
+
+        return toUserDto(userToFollow);
     }
 
     @Transactional
-    public void unfollowUser(Long userId, Long unfollowUserId) {
+    public void unfollowUser(Long userId, Long targetUserId) {
         User user = userRepository.findById(userId).orElseThrow(() -> new UserNotFoundException(userId));
-        User userToUnfollow = userRepository.findById(unfollowUserId)
-                .orElseThrow(() -> new UserNotFoundException(unfollowUserId));
+        User userToUnfollow = userRepository.findById(targetUserId)
+                .orElseThrow(() -> new UserNotFoundException(targetUserId));
         if (!user.getFollowing().contains(userToUnfollow))
-            throw new FollowingUserNotFoundException(userId, unfollowUserId);
+            throw new FollowingUserNotFoundException(userId, targetUserId);
         user.getFollowing().remove(userToUnfollow);
         userRepository.save(user);
     }

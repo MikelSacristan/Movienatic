@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -54,23 +54,23 @@ public class UserController {
         return ResponseEntity.ok(userService.getUserPublicById(userId));
     }
 
-    // Siguiendo (GET, POST, DELETE)
+    // Siguiendo (GET, PUT, DELETE)
     @GetMapping("/{userId}/following")
     public ResponseEntity<?> getFollowing(@PathVariable("userId") Long userId) {
         return ResponseEntity.ok(userService.getFollowing(userId));
     }
 
-    @PostMapping("/{userId}/following/{userIdToFollow}")
-    public ResponseEntity<?> follow(@PathVariable("userId") Long userId,
-            @PathVariable("userIdToFollow") Long userIdToFollow) {
-        userService.followUser(userId, userIdToFollow);
-        return ResponseEntity.ok().body("Usuario seguido correctamente");
+    @PutMapping("/{userId}/following/{targetUserId}")
+    public ResponseEntity<UserDto> follow(@PathVariable("userId") Long userId,
+            @PathVariable("targetUserId") Long targetUserId) {
+        UserDto followed = userService.followUser(userId, targetUserId);
+        return ResponseEntity.ok(followed);
     }
 
-    @DeleteMapping("/{userId}/following/{userIdToUnfollow}")
+    @DeleteMapping("/{userId}/following/{targetUserId}")
     public ResponseEntity<?> unfollow(@PathVariable("userId") Long userId,
-            @PathVariable("userIdToUnfollow") Long userIdToUnfollow) {
-        userService.unfollowUser(userId, userIdToUnfollow);
+            @PathVariable("targetUserId") Long targetUserId) {
+        userService.unfollowUser(userId, targetUserId);
         return ResponseEntity.ok().body("Usuario dejado de seguir correctamente");
     }
 
