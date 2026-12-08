@@ -99,7 +99,7 @@ public class MovieController {
     }
 
     @GetMapping("/{movieId}/reviews")
-    public ResponseEntity<?> getReviewsByMovieId(@PathVariable Long movieId) {
+    public ResponseEntity<?> getReviewsByMovieId(@PathVariable("movieId") Long movieId) {
         MovieDto movie = movieService.getMovieById(movieId);
         return ResponseEntity.ok(movie.reviews());
     }

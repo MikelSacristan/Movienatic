@@ -14,7 +14,7 @@ import com.EnSe.Movienatic.model.ReviewLike;
 public interface ReviewLikeRepository extends JpaRepository<ReviewLike, Long> {
 
     @Query("select r from ReviewLike r where r.user.id = :userId and r.review.id = :reviewId")
-    Optional<ReviewLike> findByUserIdAndReviewId(Long userId, Long reviewId);
+    Optional<ReviewLike> findByUserIdAndReviewId(@Param("userId") Long userId,@Param("reviewId") Long reviewId);
 
     @Query("select r from ReviewLike r where r.user.id = :userId")
     List<ReviewLike> findByUserId(@Param("userId") Long userId);
@@ -24,12 +24,12 @@ public interface ReviewLikeRepository extends JpaRepository<ReviewLike, Long> {
 
     @Modifying
     @Query("delete from ReviewLike r where r.user.id = :userId and r.review.id = :reviewId")
-    void deleteByUserIdAndReviewId(Long userId, Long reviewId);
+    void deleteByUserIdAndReviewId(@Param("userId") Long userId, @Param("reviewId") Long reviewId);
 
     @Modifying
     @Query("delete from ReviewLike r where r.review.id = :reviewId")
     void deleteByReviewId(@Param("reviewId") Long reviewId);
 
     @Query("select count(r) from ReviewLike r where r.review = :review and r.isLike = :b")
-    Integer countByReviewAndIsLike(Review review, boolean b);
+    Integer countByReviewAndIsLike(@Param("review") Review review, @Param("b") boolean b);
 }
